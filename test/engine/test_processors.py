@@ -1,5 +1,6 @@
 import datetime
 import re
+import sys
 from types import MappingProxyType
 
 from sqlalchemy import exc
@@ -77,8 +78,12 @@ class _DateProcessorTest(fixtures.TestBase):
 
     @combinations("str_to_datetime", "str_to_time", "str_to_date")
     def test_no_string(self, meth):
+        if sys.version_info >= (3, 15):
+            msg = r"fromisoformat\(\) argument must be str, not int",
+        else:
+            msg = "fromisoformat: argument must be str"
         with expect_raises_message(
-            TypeError, "fromisoformat: argument must be str"
+            TypeError, msg
         ):
             fn = getattr(self.module, meth)
             fn(2012)
